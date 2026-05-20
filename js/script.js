@@ -1,6 +1,4 @@
-﻿const contactForm = document.getElementById('contactForm');
-const statusMessage = document.getElementById('form-status');
-const themeToggle = document.querySelector('.theme-toggle');
+﻿const themeToggle = document.querySelector('.theme-toggle');
 
 function setTheme(theme) {
   document.body.setAttribute('data-theme', theme);
@@ -27,313 +25,154 @@ if (themeToggle) {
 
 initTheme();
 
-const todoForm = document.getElementById('todoForm');
-const todoInput = document.getElementById('new-task-input');
-const todoList = document.getElementById('todoList');
-const filterButtons = document.querySelectorAll('.filter-button');
-const taskSummary = document.getElementById('taskSummary');
-const clearCompletedButton = document.getElementById('clearCompleted');
+const weatherForm = document.getElementById('weatherForm');
+const weatherInput = document.getElementById('cityInput');
+const weatherStatus = document.getElementById('weatherStatus');
+const weatherResult = document.getElementById('weatherResult');
+const weatherLocation = document.getElementById('weatherLocation');
+const weatherDescription = document.getElementById('weatherDescription');
+const weatherTemperature = document.getElementById('weatherTemperature');
+const weatherHumidity = document.getElementById('weatherHumidity');
+const weatherWind = document.getElementById('weatherWind');
+const weatherUpdated = document.getElementById('weatherUpdated');
 
-const TODO_STORAGE_KEY = 'todo-app-tasks';
-const TODO_FILTER_KEY = 'todo-app-filter';
-let todoTasks = [];
-let activeFilter = 'all';
+const WEATHER_GEOCODE_URL = 'https://geocoding-api.open-meteo.com/v1/search';
+const WEATHER_API_URL = 'https://api.open-meteo.com/v1/forecast';
 
-function loadTodoState() {
+function formatLocalTime(timeString) {
   try {
-    const storedTasks = JSON.parse(localStorage.getItem(TODO_STORAGE_KEY) || '[]');
-    const storedFilter = localStorage.getItem(TODO_FILTER_KEY);
-    todoTasks = Array.isArray(storedTasks) ? storedTasks : [];
-    activeFilter = storedFilter || 'all';
-    if (filterButtons.length) {
-      filterButtons.forEach((button) => {
-        const isActive = button.dataset.filter === activeFilter;
-        button.classList.toggle('active', isActive);
-        button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-      });
-    }
+    return new Intl.DateTimeFormat(undefined, {
+      hour: 'numeric',
+      minute: 'numeric',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(timeString));
   } catch (error) {
-    todoTasks = [];
-    activeFilter = 'all';
+    return timeString;
   }
 }
 
-function saveTodoState() {
-  localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify(todoTasks));
-  localStorage.setItem(TODO_FILTER_KEY, activeFilter);
+function weatherCodeToDescription(code) {
+  const map = {
+    0: 'Clear sky',
+    1: 'Mainly clear',
+    2: 'Partly cloudy',
+    3: 'Overcast',
+    45: 'Fog',
+    48: 'Depositing rime fog',
+    51: 'Light drizzle',
+    53: 'Moderate drizzle',
+    55: 'Dense drizzle',
+    56: 'Light freezing drizzle',
+    57: 'Dense freezing drizzle',
+    61: 'Slight rain',
+    63: 'Moderate rain',
+    65: 'Heavy rain',
+    66: 'Light freezing rain',
+    67: 'Heavy freezing rain',
+    71: 'Slight snow fall',
+    73: 'Moderate snow fall',
+    75: 'Heavy snow fall',
+    77: 'Snow grains',
+    80: 'Slight rain showers',
+    81: 'Moderate rain showers',
+    82: 'Violent rain showers',
+    85: 'Slight snow showers',
+    86: 'Heavy snow showers',
+    95: 'Thunderstorm',
+    96: 'Thunderstorm with slight hail',
+    99: 'Thunderstorm with heavy hail',
+  };
+  return map[code] || 'Unknown conditions';
 }
 
-function createTaskElement(task) {
-  const item = document.createElement('li');
-  item.className = `todo-item${task.completed ? ' completed' : ''}`;
-  item.dataset.id = task.id;
-
-  const main = document.createElement('div');
-  main.className = 'todo-item-main';
-
-  const checkboxLabel = document.createElement('label');
-  checkboxLabel.className = 'todo-checkbox';
-
-  const checkbox = document.createElement('input');
-  checkbox.type = 'checkbox';
-  checkbox.checked = task.completed;
-  checkbox.setAttribute('aria-label', `Mark task ${task.text} as ${task.completed ? 'active' : 'completed'}`);
-
-  const checkboxIndicator = document.createElement('span');
-  checkboxIndicator.setAttribute('aria-hidden', 'true');
-
-  checkboxLabel.append(checkbox, checkboxIndicator);
-
-  const textLabel = document.createElement('span');
-  textLabel.className = 'todo-label';
-  textLabel.textContent = task.text;
-  textLabel.tabIndex = 0;
-  textLabel.setAttribute('role', 'textbox');
-  textLabel.setAttribute('aria-readonly', 'true');
-
-  main.append(checkboxLabel, textLabel);
-
-  const actions = document.createElement('div');
-  actions.className = 'todo-item-actions';
-
-  const editButton = document.createElement('button');
-  editButton.type = 'button';
-  editButton.className = 'icon-button edit';
-  editButton.textContent = '✏️';
-  editButton.setAttribute('aria-label', `Edit task ${task.text}`);
-
-  const deleteButton = document.createElement('button');
-  deleteButton.type = 'button';
-  deleteButton.className = 'icon-button delete';
-  deleteButton.textContent = '🗑️';
-  deleteButton.setAttribute('aria-label', `Delete task ${task.text}`);
-
-  actions.append(editButton, deleteButton);
-  item.append(main, actions);
-  return item;
-}
-
-function updateSummary() {
-  const taskCount = todoTasks.length;
-  const completedCount = todoTasks.filter((task) => task.completed).length;
-  const activeCount = taskCount - completedCount;
-
-  if (taskCount === 0) {
-    taskSummary.textContent = 'No tasks yet. Add a task to get started.';
-  } else {
-    taskSummary.textContent = `${activeCount} active task${activeCount === 1 ? '' : 's'}, ${completedCount} completed${completedCount === 1 ? '' : 's'}.`;
+function showWeatherMessage(message) {
+  if (weatherStatus) {
+    weatherStatus.textContent = message;
   }
-
-  if (clearCompletedButton) {
-    clearCompletedButton.disabled = completedCount === 0;
+  if (weatherResult) {
+    weatherResult.hidden = true;
   }
 }
 
-function renderTodos() {
-  if (!todoList) {
+function showWeatherResult(result) {
+  if (!weatherResult) {
     return;
   }
 
-  todoList.innerHTML = '';
-  const filteredTasks = todoTasks.filter((task) => {
-    if (activeFilter === 'active') return !task.completed;
-    if (activeFilter === 'completed') return task.completed;
-    return true;
-  });
+  weatherLocation.textContent = `${result.name}, ${result.country}`;
+  weatherDescription.textContent = weatherCodeToDescription(result.weatherCode);
+  weatherTemperature.textContent = `${result.temperature.toFixed(1)}°C`;
+  weatherHumidity.textContent = result.humidity != null ? `${result.humidity}%` : 'N/A';
+  weatherWind.textContent = `${result.windSpeed.toFixed(1)} m/s`;
+  weatherUpdated.textContent = formatLocalTime(result.time);
+  weatherStatus.textContent = '';
+  weatherResult.hidden = false;
+}
 
-  if (filteredTasks.length === 0 && todoTasks.length > 0) {
-    const emptyMessage = document.createElement('li');
-    emptyMessage.className = 'todo-item';
-    emptyMessage.textContent = activeFilter === 'completed' ? 'No completed tasks yet.' : 'No matching tasks for this filter.';
-    todoList.appendChild(emptyMessage);
-  } else {
-    filteredTasks.forEach((task) => {
-      todoList.appendChild(createTaskElement(task));
+function getHumidityForTime(hourly, currentTime) {
+  if (!hourly || !Array.isArray(hourly.time)) {
+    return null;
+  }
+
+  const index = hourly.time.indexOf(currentTime);
+  return index !== -1 && Array.isArray(hourly.relativehumidity_2m)
+    ? hourly.relativehumidity_2m[index]
+    : null;
+}
+
+async function fetchJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Network response was not ok (${response.status})`);
+  }
+  return response.json();
+}
+
+async function fetchWeather(city) {
+  if (!city) {
+    showWeatherMessage('Please enter a city name.');
+    return;
+  }
+
+  showWeatherMessage('Looking up city and weather…');
+  try {
+    const geoUrl = `${WEATHER_GEOCODE_URL}?name=${encodeURIComponent(city)}&count=5&language=en&format=json`;
+    const geoData = await fetchJson(geoUrl);
+    if (!geoData.results || geoData.results.length === 0) {
+      showWeatherMessage('City not found. Please try another search.');
+      return;
+    }
+
+    const place = geoData.results[0];
+    const forecastUrl = `${WEATHER_API_URL}?latitude=${place.latitude}&longitude=${place.longitude}&current_weather=true&hourly=relativehumidity_2m&timezone=auto`;
+    const forecastData = await fetchJson(forecastUrl);
+    if (!forecastData.current_weather) {
+      showWeatherMessage('Weather data is unavailable for this location.');
+      return;
+    }
+
+    const humidity = getHumidityForTime(forecastData.hourly, forecastData.current_weather.time);
+    showWeatherResult({
+      name: place.name,
+      country: place.country || place.admin1 || 'Unknown',
+      temperature: forecastData.current_weather.temperature,
+      windSpeed: forecastData.current_weather.windspeed,
+      weatherCode: forecastData.current_weather.weathercode,
+      time: forecastData.current_weather.time,
+      humidity,
     });
-  }
-
-  updateSummary();
-}
-
-function setFilter(filter) {
-  activeFilter = filter;
-  filterButtons.forEach((button) => {
-    const isActive = button.dataset.filter === filter;
-    button.classList.toggle('active', isActive);
-    button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-  });
-  saveTodoState();
-  renderTodos();
-}
-
-function addTodoTask(text) {
-  const trimmed = text.trim();
-  if (!trimmed) {
-    return;
-  }
-
-  todoTasks.unshift({
-    id: crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-    text: trimmed,
-    completed: false,
-    createdAt: Date.now(),
-  });
-
-  saveTodoState();
-  renderTodos();
-}
-
-function toggleTaskCompletion(taskId) {
-  todoTasks = todoTasks.map((task) => (task.id === taskId ? { ...task, completed: !task.completed } : task));
-  saveTodoState();
-  renderTodos();
-}
-
-function deleteTask(taskId) {
-  todoTasks = todoTasks.filter((task) => task.id !== taskId);
-  saveTodoState();
-  renderTodos();
-}
-
-function startTaskEdit(taskItem, taskId) {
-  const task = todoTasks.find((entry) => entry.id === taskId);
-  if (!task) return;
-
-  const label = taskItem.querySelector('.todo-label');
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.className = 'todo-edit-input';
-  input.value = task.text;
-  input.setAttribute('aria-label', `Edit task ${task.text}`);
-
-  label.replaceWith(input);
-  input.focus();
-  input.selectionStart = input.value.length;
-
-  function finishEdit(save) {
-    if (save) {
-      const trimmed = input.value.trim();
-      if (trimmed) {
-        todoTasks = todoTasks.map((entry) => (entry.id === taskId ? { ...entry, text: trimmed } : entry));
-        saveTodoState();
-      }
-    }
-    input.replaceWith(label);
-    renderTodos();
-  }
-
-  input.addEventListener('blur', () => finishEdit(true), { once: true });
-  input.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      finishEdit(true);
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      finishEdit(false);
-    }
-  });
-}
-
-function handleTodoAction(event) {
-  const button = event.target.closest('button');
-  if (!button || !todoList.contains(button)) {
-    return;
-  }
-
-  const taskItem = button.closest('.todo-item');
-  if (!taskItem) {
-    return;
-  }
-
-  const taskId = taskItem.dataset.id;
-
-  if (button.classList.contains('delete')) {
-    deleteTask(taskId);
-    return;
-  }
-
-  if (button.classList.contains('edit')) {
-    startTaskEdit(taskItem, taskId);
+  } catch (error) {
+    showWeatherMessage('Unable to load weather. Check your connection and try again.');
+    console.error('Weather request failed:', error);
   }
 }
 
-function handleTodoListChange(event) {
-  const checkbox = event.target;
-  if (checkbox.tagName !== 'INPUT' || checkbox.type !== 'checkbox') {
-    return;
-  }
-
-  const taskItem = checkbox.closest('.todo-item');
-  if (!taskItem) {
-    return;
-  }
-
-  toggleTaskCompletion(taskItem.dataset.id);
-}
-
-if (todoForm && todoInput && todoList && filterButtons.length) {
-  loadTodoState();
-  renderTodos();
-
-  todoForm.addEventListener('submit', (event) => {
+if (weatherForm && weatherInput && weatherStatus && weatherResult) {
+  weatherForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    addTodoTask(todoInput.value);
-    todoInput.value = '';
-    todoInput.focus();
-  });
-
-  todoList.addEventListener('click', handleTodoAction);
-  todoList.addEventListener('change', handleTodoListChange);
-
-  filterButtons.forEach((button) => {
-    button.addEventListener('click', () => setFilter(button.dataset.filter));
-  });
-
-  if (clearCompletedButton) {
-    clearCompletedButton.addEventListener('click', () => {
-      todoTasks = todoTasks.filter((task) => !task.completed);
-      saveTodoState();
-      renderTodos();
-    });
-  }
-}
-
-if (contactForm && statusMessage) {
-  contactForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-    statusMessage.textContent = '';
-
-    const name = contactForm.elements['name'];
-    const email = contactForm.elements['email'];
-    const subject = contactForm.elements['subject'];
-    const message = contactForm.elements['message'];
-
-    if (!name.value.trim()) {
-      statusMessage.textContent = 'Please enter your name.';
-      name.focus();
-      return;
-    }
-
-    if (!email.value.trim() || !email.validity.valid) {
-      statusMessage.textContent = 'Please enter a valid email address.';
-      email.focus();
-      return;
-    }
-
-    if (!subject.value.trim()) {
-      statusMessage.textContent = 'Please enter a subject.';
-      subject.focus();
-      return;
-    }
-
-    if (!message.value.trim()) {
-      statusMessage.textContent = 'Please add a message so I can better understand your request.';
-      message.focus();
-      return;
-    }
-
-    statusMessage.textContent = 'Thanks! Your message is ready to be sent.';
-    contactForm.reset();
+    await fetchWeather(weatherInput.value.trim());
   });
 }
+

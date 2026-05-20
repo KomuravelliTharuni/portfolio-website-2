@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Komuravelli Tharuni | Portfolio</title>
-    <meta name="description" content="Komuravelli Tharuni is a Computer Science student focused on accessible web design, AI, and full stack development.">
-    <meta name="keywords" content="Komuravelli Tharuni, portfolio, web development, AI, full stack, accessible website">
+    <title>Weather Dashboard</title>
+    <meta name="description" content="Live weather dashboard built with async JavaScript and a public REST API.">
+    <meta name="keywords" content="weather dashboard, async JavaScript, REST API, live weather, city search">
     <meta name="author" content="Komuravelli Tharuni">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://example.com/index.html">
-    <meta property="og:title" content="Komuravelli Tharuni | Portfolio">
-    <meta property="og:description" content="A modern, accessible portfolio by Komuravelli Tharuni showcasing web development, AI projects, and contact access.">
+    <meta property="og:title" content="Weather Dashboard">
+    <meta property="og:description" content="A live weather dashboard that fetches current city weather data using async JavaScript and RESTful APIs.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://example.com/index.html">
     <meta name="theme-color" content="#0b1120">
@@ -27,9 +27,6 @@
             <nav aria-label="Primary navigation">
                 <ul class="nav-list">
                     <li><a href="index.html" aria-current="page">Home</a></li>
-                    <li><a href="about.html">About</a></li>
-                    <li><a href="projects.html">Projects</a></li>
-                    <li><a href="contact.html">Contact</a></li>
                 </ul>
             </nav>
             <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle theme">🌙</button>
@@ -37,85 +34,59 @@
     </header>
 
     <main id="maincontent" class="site-main">
-        <section class="hero" aria-labelledby="hero-heading">
+        <section class="page-hero" aria-labelledby="weather-heading">
             <div class="container">
-                <p class="top-title">KOMURAVELLI THARUNI Portfolio</p>
-                <p class="eyebrow">Computer Science Student • Web Development • AI</p>
-                <h1 id="hero-heading">Building accessible, modern web experiences</h1>
-                <p class="hero-copy">I design clean, responsive portfolio websites and AI-enhanced applications with strong focus on semantic HTML, performance, and inclusive accessibility.</p>
-                <div class="button-group">
-                    <a class="button primary" href="about.html">Learn more</a>
-                    <a class="button secondary" href="contact.html">Get in touch</a>
-                </div>
+                <p class="top-title">Weather Dashboard</p>
+                <h1 id="weather-heading">Search current weather by city</h1>
+                <p class="hero-copy">Use async JavaScript and a public REST API to fetch live weather metrics for any city.</p>
             </div>
         </section>
 
-        <section class="overview" aria-labelledby="overview-heading">
+        <section class="weather-dashboard" aria-labelledby="dashboard-heading">
             <div class="container">
-                <h2 id="overview-heading">What I Do</h2>
-                <div class="card-grid">
-                    <article class="card" aria-labelledby="service1-title">
-                        <h3 id="service1-title">Accessible Web Design</h3>
-                        <p>Semantic HTML5 structure, keyboard-friendly navigation, and strong color contrast for every visitor.</p>
-                    </article>
-                    <article class="card" aria-labelledby="service2-title">
-                        <h3 id="service2-title">Responsive Development</h3>
-                        <p>Mobile-first layouts and polished responsive styling that adapts cleanly across screens.</p>
-                    </article>
-                    <article class="card" aria-labelledby="service3-title">
-                        <h3 id="service3-title">AI & Full Stack</h3>
-                        <p>Projects focused on intelligent features, modern practices, and maintainable full stack solutions.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
-        <section class="todo-app" aria-labelledby="todo-heading">
-            <div class="container">
-                <div class="section-heading">
-                    <p class="eyebrow">Interactive app</p>
-                    <h2 id="todo-heading">Task manager demo</h2>
-                    <p class="todo-intro">Manage tasks with a full client-side to-do app that persists state and supports filtering, editing, and undo-safe updates.</p>
-                </div>
-                <div class="todo-card">
-                    <form id="todoForm" class="todo-form" autocomplete="off">
-                        <label class="sr-only" for="new-task-input">Add a new task</label>
-                        <input id="new-task-input" type="text" placeholder="Add a new task..." aria-label="Add a new task">
-                        <button class="button primary" type="submit">Add task</button>
-                    </form>
-                    <div class="todo-toolbar">
-                        <div class="todo-filter" role="tablist" aria-label="Filter tasks">
-                            <button type="button" class="filter-button active" data-filter="all" aria-pressed="true">All</button>
-                            <button type="button" class="filter-button" data-filter="active" aria-pressed="false">Active</button>
-                            <button type="button" class="filter-button" data-filter="completed" aria-pressed="false">Completed</button>
+                <div class="weather-grid">
+                    <div class="weather-card">
+                        <h2 id="dashboard-heading">Search city weather</h2>
+                        <form id="weatherForm" class="weather-form" autocomplete="off">
+                            <label class="sr-only" for="cityInput">City name</label>
+                            <input id="cityInput" name="city" type="text" placeholder="Enter a city name" aria-label="Enter a city name">
+                            <button class="button primary" type="submit">Search</button>
+                        </form>
+                        <p id="weatherStatus" class="weather-status">Type a city name and press Search to view live weather.</p>
+                        <div id="weatherResult" class="weather-result" hidden>
+                            <div class="weather-summary">
+                                <p class="weather-location" id="weatherLocation"></p>
+                                <p class="weather-description" id="weatherDescription"></p>
+                            </div>
+                            <div class="weather-details-grid">
+                                <div class="weather-detail">
+                                    <span class="weather-label">Temperature</span>
+                                    <strong class="weather-value" id="weatherTemperature"></strong>
+                                </div>
+                                <div class="weather-detail">
+                                    <span class="weather-label">Humidity</span>
+                                    <strong class="weather-value" id="weatherHumidity"></strong>
+                                </div>
+                                <div class="weather-detail">
+                                    <span class="weather-label">Wind speed</span>
+                                    <strong class="weather-value" id="weatherWind"></strong>
+                                </div>
+                                <div class="weather-detail">
+                                    <span class="weather-label">Updated</span>
+                                    <strong class="weather-value" id="weatherUpdated"></strong>
+                                </div>
+                            </div>
                         </div>
-                        <button id="clearCompleted" class="button tertiary" type="button">Clear completed</button>
                     </div>
-                    <div class="todo-list-wrapper">
-                        <ul id="todoList" class="todo-list" aria-live="polite" aria-label="To-do items"></ul>
+                    <div class="weather-card weather-notes">
+                        <h2>How it works</h2>
+                        <p>This app uses the Open-Meteo public REST API to get live weather for the searched city. It performs geocoding first, then fetches current conditions and humidity data.</p>
+                        <ul>
+                            <li>Async JavaScript with <code>fetch</code> and <code>async/await</code></li>
+                            <li>Network error handling for failed requests</li>
+                            <li>Nested JSON parsing and dynamic UI rendering</li>
+                        </ul>
                     </div>
-                    <p id="taskSummary" class="todo-summary">No tasks yet. Add a task to get started.</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="feature" aria-labelledby="projects-feature-heading">
-            <div class="container feature-inner">
-                <div>
-                    <p class="eyebrow">Featured work</p>
-                    <h2 id="projects-feature-heading">Selected projects that demonstrate my skills</h2>
-                    <p>Explore carefully built projects that combine thoughtful UX, strong semantics, and accessible patterns.</p>
-                    <a class="button tertiary" href="projects.html">View projects</a>
-                </div>
-                <div class="feature-cards">
-                    <article class="project-card">
-                        <h3>AI Study Companion</h3>
-                        <p>An intelligent assistant that offers study prompts and adaptive learning feedback.</p>
-                    </article>
-                    <article class="project-card">
-                        <h3>Portfolio Redesign</h3>
-                        <p>A modern personal portfolio website built with performance and accessibility in mind.</p>
-                    </article>
                 </div>
             </div>
         </section>
@@ -123,8 +94,7 @@
 
     <footer class="site-footer" role="contentinfo">
         <div class="container footer-inner">
-            <p>© 2026 Komuravelli Tharuni — Designed using semantic HTML and WCAG accessibility best practices.</p>
-            <a href="contact.html">Contact</a>
+            <p>© 2026 Weather Dashboard — Built with async JavaScript and public REST APIs.</p>
         </div>
     </footer>
     <script src="js/script.js" defer></script>
