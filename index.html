@@ -70,6 +70,35 @@
             </div>
         </section>
 
+        <section class="todo-app" aria-labelledby="todo-heading">
+            <div class="container">
+                <div class="section-heading">
+                    <p class="eyebrow">Interactive app</p>
+                    <h2 id="todo-heading">Task manager demo</h2>
+                    <p class="todo-intro">Manage tasks with a full client-side to-do app that persists state and supports filtering, editing, and undo-safe updates.</p>
+                </div>
+                <div class="todo-card">
+                    <form id="todoForm" class="todo-form" autocomplete="off">
+                        <label class="sr-only" for="new-task-input">Add a new task</label>
+                        <input id="new-task-input" type="text" placeholder="Add a new task..." aria-label="Add a new task">
+                        <button class="button primary" type="submit">Add task</button>
+                    </form>
+                    <div class="todo-toolbar">
+                        <div class="todo-filter" role="tablist" aria-label="Filter tasks">
+                            <button type="button" class="filter-button active" data-filter="all" aria-pressed="true">All</button>
+                            <button type="button" class="filter-button" data-filter="active" aria-pressed="false">Active</button>
+                            <button type="button" class="filter-button" data-filter="completed" aria-pressed="false">Completed</button>
+                        </div>
+                        <button id="clearCompleted" class="button tertiary" type="button">Clear completed</button>
+                    </div>
+                    <div class="todo-list-wrapper">
+                        <ul id="todoList" class="todo-list" aria-live="polite" aria-label="To-do items"></ul>
+                    </div>
+                    <p id="taskSummary" class="todo-summary">No tasks yet. Add a task to get started.</p>
+                </div>
+            </div>
+        </section>
+
         <section class="feature" aria-labelledby="projects-feature-heading">
             <div class="container feature-inner">
                 <div>
